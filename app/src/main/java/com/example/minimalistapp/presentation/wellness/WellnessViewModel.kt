@@ -2,19 +2,30 @@ package com.example.minimalistapp.presentation.wellness
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.minimalistapp.data.local.FeedInsightEntity
 import com.example.minimalistapp.domain.SleepStateHolder
 import com.example.minimalistapp.domain.model.SleepSession
+import com.example.minimalistapp.domain.repository.WellnessRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class WellnessViewModel @Inject constructor() : ViewModel() {
+class WellnessViewModel @Inject constructor(
+    wellnessRepository: WellnessRepository
+) : ViewModel() {
+
+    // ── Digital Diet ────────────────────────────────────────────────
+    val latestInsight: StateFlow<FeedInsightEntity?> = wellnessRepository
+        .getLatestInsight()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     // ── Sleep ───────────────────────────────────────────────────────
     val sleepSession: StateFlow<SleepSession?> = SleepStateHolder.latestSleep

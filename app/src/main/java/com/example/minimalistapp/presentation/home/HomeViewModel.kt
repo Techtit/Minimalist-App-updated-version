@@ -12,11 +12,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import com.example.minimalistapp.domain.repository.WellnessRepository
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 @RequiresApi(Build.VERSION_CODES.O)
 @HiltViewModel
-class HomeViewModel @Inject constructor() : ViewModel() {
+class HomeViewModel @Inject constructor(
+    private val wellnessRepository: WellnessRepository
+) : ViewModel() {
 
     private val _timeString = MutableStateFlow("")
     val timeString: StateFlow<String> = _timeString.asStateFlow()
@@ -25,6 +30,12 @@ class HomeViewModel @Inject constructor() : ViewModel() {
     val dateString: StateFlow<String> = _dateString.asStateFlow()
 
     val latestSleep = SleepStateHolder.latestSleep
+
+    val latestInsight = wellnessRepository.getLatestInsight().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = null
+    )
 
     init {
         TimeTicker.timeFlow().onEach { t ->

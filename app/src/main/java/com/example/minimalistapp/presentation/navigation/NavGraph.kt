@@ -10,6 +10,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.minimalistapp.presentation.apps.AppsScreen
+import com.example.minimalistapp.presentation.auth.AuthScreen
 import com.example.minimalistapp.presentation.home.HomeScreen
 import com.example.minimalistapp.presentation.settings.SettingsScreen
 import com.example.minimalistapp.presentation.wellness.SleepAnalyticsScreen
@@ -17,6 +18,7 @@ import com.example.minimalistapp.presentation.wellness.WellnessScreen
 
 /** Route constants used throughout navigation. */
 object Routes {
+    const val AUTH             = "auth"
     const val HOME            = "home"
     const val WELLNESS        = "wellness"
     const val APPS            = "apps"
@@ -29,13 +31,23 @@ object Routes {
 fun NavGraph(
     navController: NavHostController,
     innerPadding: PaddingValues,
+    startRoute: String = Routes.AUTH,
     modifier: Modifier = Modifier
 ) {
     NavHost(
         navController = navController,
-        startDestination = Routes.HOME,
+        startDestination = startRoute,
         modifier = modifier.padding(innerPadding)
     ) {
+        composable(Routes.AUTH) {
+            AuthScreen(
+                onAuthSuccess = {
+                    navController.navigate(Routes.HOME) {
+                        popUpTo(Routes.AUTH) { inclusive = true }
+                    }
+                }
+            )
+        }
         composable(Routes.HOME) {
             HomeScreen(modifier = Modifier)
         }

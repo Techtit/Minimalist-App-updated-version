@@ -5,6 +5,8 @@ import com.example.minimalistapp.domain.repository.AppRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
+import com.example.minimalistapp.data.repository.WellnessRepositoryImpl
+import com.example.minimalistapp.domain.repository.WellnessRepository
 import dagger.hilt.components.SingletonComponent
 
 @Module
@@ -15,4 +17,9 @@ abstract class AppBindModule {
     abstract fun bindAppRepository(
         impl: AppRepositoryImpl
     ): AppRepository
+
+    @Binds
+    abstract fun bindWellnessRepository(
+        impl: WellnessRepositoryImpl
+    ): WellnessRepository
 }

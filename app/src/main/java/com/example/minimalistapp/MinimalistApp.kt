@@ -13,6 +13,7 @@ class MinimalistApp: Application() {
     override fun onCreate() {
         super.onCreate()
 
+        com.example.minimalistapp.tracking.UploadManager.init(this)
         val db = AppDatabase.get(this)
 
         // Keep one permanent observer so DB never closes

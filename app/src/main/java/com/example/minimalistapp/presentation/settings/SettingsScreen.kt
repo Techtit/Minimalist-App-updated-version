@@ -21,9 +21,20 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.media.projection.MediaProjectionManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
+import com.example.minimalistapp.tracking.ScreenshotService
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -39,6 +50,29 @@ fun SettingsScreen(
 ) {
     val autoMode by viewModel.autoMode.collectAsState()
     val manualPhaseKey by viewModel.manualPhase.collectAsState()
+
+    val context = LocalContext.current
+    var isMonitorEnabled by remember { mutableStateOf(ScreenshotService.isRunning) }
+
+    val mediaProjectionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK && result.data != null) {
+            val intent = Intent(context, ScreenshotService::class.java).apply {
+                action = ScreenshotService.ACTION_START
+                putExtra(ScreenshotService.EXTRA_RESULT_CODE, result.resultCode)
+                putExtra(ScreenshotService.EXTRA_RESULT_DATA, result.data)
+            }
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                context.startForegroundService(intent)
+            } else {
+                context.startService(intent)
+            }
+            isMonitorEnabled = true
+        } else {
+            isMonitorEnabled = false
+        }
+    }
 
     Column(
         modifier = modifier
@@ -75,6 +109,48 @@ fun SettingsScreen(
             Switch(
                 checked = autoMode,
                 onCheckedChange = { viewModel.setAutoMode(it) },
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = MaterialTheme.colorScheme.primary,
+                    checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
+                )
+            )
+        }
+
+        Spacer(Modifier.height(32.dp))
+
+        // ── Digital Diet Monitor toggle ──────────────────────────────
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Digital Diet Monitor",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Text(
+                    text = "Analyze social media usage wellness. Requires Screen Recording permission.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Switch(
+                checked = isMonitorEnabled,
+                onCheckedChange = { checked ->
+                    if (checked) {
+                        val mpm = context.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+                        mediaProjectionLauncher.launch(mpm.createScreenCaptureIntent())
+                    } else {
+                        val intent = Intent(context, ScreenshotService::class.java).apply {
+                            action = ScreenshotService.ACTION_STOP
+                        }
+                        context.startService(intent)
+                        isMonitorEnabled = false
+                    }
+                },
                 colors = SwitchDefaults.colors(
                     checkedThumbColor = MaterialTheme.colorScheme.primary,
                     checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)

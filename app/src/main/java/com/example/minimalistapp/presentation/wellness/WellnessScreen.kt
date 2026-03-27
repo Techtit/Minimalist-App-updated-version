@@ -8,6 +8,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import com.example.minimalistapp.data.local.FeedInsightEntity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -90,6 +91,12 @@ fun WellnessScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.65f)
             )
+        }
+
+        // ── Digital Diet Insights Card ──────────────────────────────
+        item {
+            val insight by viewModel.latestInsight.collectAsState()
+            DigitalDietCard(insight = insight)
         }
 
         // ── Sleep Analysis Card ─────────────────────────────────────
@@ -652,6 +659,131 @@ private fun WaterBottle(fillFraction: Float) {
                 .fillMaxWidth()
                 .fillMaxHeight(fraction = fillFraction.coerceIn(0f, 1f))
                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.50f))
+        )
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  Digital Diet Insights Card
+// ═══════════════════════════════════════════════════════════════════
+
+@Composable
+private fun DigitalDietCard(insight: FeedInsightEntity?) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(GlassBg)
+            .padding(16.dp)
+    ) {
+        if (insight == null) {
+            // Empty state
+            Column {
+                Text(
+                    text = "Digital Diet",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = "No data yet. Enable Digital Diet Monitor in Settings and browse social media to see insights.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = GlassSubtle
+                )
+            }
+        } else {
+            Column {
+                // Title
+                Text(
+                    text = "Digital Diet",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+
+                Spacer(Modifier.height(16.dp))
+
+                // Score + metrics side by side
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Big wellness index score
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = "${"%.0f".format(insight.wellnessIndex)}",
+                            style = MaterialTheme.typography.displayMedium.copy(
+                                fontWeight = FontWeight.Bold
+                            ),
+                            color = when {
+                                insight.wellnessIndex >= 70 -> Color(0xFF4CAF50)
+                                insight.wellnessIndex >= 40 -> Color(0xFFFFC107)
+                                else -> Color(0xFFEF5350)
+                            }
+                        )
+                        Text(
+                            text = "Wellness",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = GlassAccent
+                        )
+                    }
+
+                    // Vertical metrics
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        DietMetricBar("Toxicity", insight.toxicityScore, Color(0xFFEF5350))
+                        DietMetricBar("Addictiveness", insight.addictivenessScore, Color(0xFFFF9800))
+                        DietMetricBar("Positivity", insight.positivityScore, Color(0xFF4CAF50))
+                    }
+                }
+
+                // Recommendation
+                if (insight.recommendation.isNotBlank() && insight.recommendation != "NO_ACTION") {
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        text = insight.recommendation,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = GlassAccent
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DietMetricBar(label: String, value: Float, color: Color) {
+    val pct = (value * 100).toInt().coerceIn(0, 100)
+    val animatedProgress by animateFloatAsState(
+        targetValue = value.coerceIn(0f, 1f),
+        animationSpec = tween(600),
+        label = "${label}Progress"
+    )
+
+    Column {
+        Row(
+            modifier = Modifier.width(160.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = GlassAccent
+            )
+            Text(
+                text = "$pct%",
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                color = color
+            )
+        }
+        Spacer(Modifier.height(2.dp))
+        LinearProgressIndicator(
+            progress = { animatedProgress },
+            modifier = Modifier
+                .width(160.dp)
+                .height(4.dp)
+                .clip(RoundedCornerShape(2.dp)),
+            color = color,
+            trackColor = GlassBg,
         )
     }
 }

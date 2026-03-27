@@ -14,15 +14,17 @@ import kotlinx.coroutines.launch
     entities = [
         ScreenEventEntity::class,
         PowerEventEntity::class,
-        ConfigEntity::class
+        ConfigEntity::class,
+        FeedInsightEntity::class
     ],
-    version = 1
+    version = 2
 )
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun screenDao(): ScreenEventDao
     abstract fun powerDao(): PowerEventDao
     abstract fun configDao(): ConfigDao
+    abstract fun feedInsightDao(): FeedInsightDao
 
     companion object {
 
@@ -42,6 +44,7 @@ abstract class AppDatabase : RoomDatabase() {
                 AppDatabase::class.java,
                 "app_db"
             )
+                .fallbackToDestructiveMigration()
                 .addCallback(seedCallback)
                 .build()
         }
