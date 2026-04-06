@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.minimalistapp.util.ConfigDefaults
 import kotlinx.coroutines.CoroutineScope
@@ -15,16 +16,20 @@ import kotlinx.coroutines.launch
         ScreenEventEntity::class,
         PowerEventEntity::class,
         ConfigEntity::class,
-        FeedInsightEntity::class
+        FeedInsightEntity::class,
+        WeatherCacheEntity::class
     ],
-    version = 2
+    version = 4,
+    exportSchema = false
 )
+@TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun screenDao(): ScreenEventDao
     abstract fun powerDao(): PowerEventDao
     abstract fun configDao(): ConfigDao
     abstract fun feedInsightDao(): FeedInsightDao
+    abstract fun weatherCacheDao(): WeatherCacheDao
 
     companion object {
 

@@ -13,5 +13,7 @@ data class FeedInsightEntity(
     val emotionalIntensity: Float,
     val circadianScore: Float,
     val wellnessIndex: Float,
-    val recommendation: String
+    val recommendation: String,
+    val insights: List<String> = emptyList(),
+    val attentionSummary: String? = null
 )

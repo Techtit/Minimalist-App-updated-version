@@ -36,6 +36,7 @@ class ScreenshotService : Service() {
         private const val TAG = "ScreenshotService"
         private const val PIXEL_DIFF_THRESHOLD = 0.15f   // 15% change required
         private const val MIN_OCR_TEXT_LENGTH = 20
+        private const val CAPTURE_INTERVAL_MS = 5000L    // capture every 5 seconds
 
         private var mediaProjection: MediaProjection? = null
         var isRunning = false
@@ -94,6 +95,15 @@ class ScreenshotService : Service() {
         val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         mediaProjection = mpm.getMediaProjection(resultCode, resultData)
 
+        // Mandatory callback registration for Android 14+ 
+        mediaProjection?.registerCallback(object : MediaProjection.Callback() {
+            override fun onStop() {
+                virtualDisplay?.release()
+                imageReader?.close()
+                mediaProjection = null
+            }
+        }, null)
+
         val displayMetrics = resources.displayMetrics
         val width = displayMetrics.widthPixels
         val height = displayMetrics.heightPixels
@@ -107,6 +117,23 @@ class ScreenshotService : Service() {
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
             imageReader?.surface, null, null
         )
+
+        // Start periodic capture so screenshots happen automatically
+        startPeriodicCapture()
+    }
+
+    private var periodicCaptureJob: kotlinx.coroutines.Job? = null
+
+    private fun startPeriodicCapture() {
+        periodicCaptureJob?.cancel()
+        periodicCaptureJob = scope.launch {
+            // Small initial delay to let the virtual display initialize
+            kotlinx.coroutines.delay(2000)
+            while (isRunning && mediaProjection != null) {
+                captureScreenshot()
+                kotlinx.coroutines.delay(CAPTURE_INTERVAL_MS)
+            }
+        }
     }
 
     private fun captureScreenshot() {
@@ -242,6 +269,7 @@ class ScreenshotService : Service() {
     override fun onDestroy() {
         super.onDestroy()
         isRunning = false
+        periodicCaptureJob?.cancel()
         virtualDisplay?.release()
         imageReader?.close()
         mediaProjection?.stop()

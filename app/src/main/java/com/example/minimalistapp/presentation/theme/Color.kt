@@ -20,7 +20,7 @@ val AfternoonTertiary  = Color(0xFF8FC8FF)   // light blue fringe
 val AfternoonBackground = Color(0xFFD5EAFF)  // pale sky blue (bottom of image)
 val AfternoonSurface   = Color(0xFFC2DFFF)   // slightly deeper for cards
 val AfternoonOnPrimary = Color(0xFFFFFFFF)
-val AfternoonOnBg      = Color(0xFF0B2A4A)   // dark navy for text on pale sky
+val AfternoonOnBg      = Color(0xFFFFFFFF)   // white for text readability on background image
 
 // ── Evening palette ─────────────────────────────────────────────────
 // Purple-violet smoke with soft lavender base  (from evening.png)
@@ -30,7 +30,7 @@ val EveningTertiary    = Color(0xFFDAB4FF)   // soft lavender fringe
 val EveningBackground  = Color(0xFFECD8FF)   // pale lavender base (bottom of image)
 val EveningSurface     = Color(0xFFDFC4FF)   // slightly deeper for cards
 val EveningOnPrimary   = Color(0xFFFFFFFF)
-val EveningOnBg        = Color(0xFF2A0E4A)   // deep purple-black for text
+val EveningOnBg        = Color(0xFFFFFFFF)   // white for text readability on background image
 
 // ── Night palette ───────────────────────────────────────────────────
 // Very dark indigo sky with a purple/violet aurora arc  (from night.png)

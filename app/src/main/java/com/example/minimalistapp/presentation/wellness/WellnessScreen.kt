@@ -44,6 +44,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -69,6 +72,7 @@ fun WellnessScreen(
 ) {
     val sleep by viewModel.sleepSession.collectAsState()
     val phase = LocalPhase.current
+    var showDietSheet by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -96,7 +100,10 @@ fun WellnessScreen(
         // ── Digital Diet Insights Card ──────────────────────────────
         item {
             val insight by viewModel.latestInsight.collectAsState()
-            DigitalDietCard(insight = insight)
+            DigitalDietCard(
+                insight = insight,
+                onClick = { if (insight != null) showDietSheet = true }
+            )
         }
 
         // ── Sleep Analysis Card ─────────────────────────────────────
@@ -142,6 +149,15 @@ fun WellnessScreen(
                 )
             }
         }
+    }
+
+    // Modal Bottom Sheet
+    val insight by viewModel.latestInsight.collectAsState()
+    if (showDietSheet && insight != null) {
+        DigitalDietDetailSheet(
+            insight = insight!!,
+            onDismiss = { showDietSheet = false }
+        )
     }
 }
 
@@ -668,12 +684,13 @@ private fun WaterBottle(fillFraction: Float) {
 // ═══════════════════════════════════════════════════════════════════
 
 @Composable
-private fun DigitalDietCard(insight: FeedInsightEntity?) {
+private fun DigitalDietCard(insight: FeedInsightEntity?, onClick: () -> Unit = {}) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
             .background(GlassBg)
+            .clickable { onClick() }
             .padding(16.dp)
     ) {
         if (insight == null) {

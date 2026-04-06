@@ -2,6 +2,7 @@ package com.example.minimalistapp.presentation.home
 
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -22,19 +23,25 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.minimalistapp.presentation.components.WeatherCard
 import com.example.minimalistapp.presentation.theme.LocalPhase
 import com.example.minimalistapp.presentation.theme.TimePhase
+import com.example.minimalistapp.presentation.weather.WeatherUiState
+import com.example.minimalistapp.presentation.weather.WeatherViewModel
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun HomeScreen(
+    onWellnessClick: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: HomeViewModel = hiltViewModel()
+    viewModel: HomeViewModel = hiltViewModel(),
+    weatherViewModel: WeatherViewModel = hiltViewModel()
 ) {
     val time by viewModel.timeString.collectAsState()
     val date by viewModel.dateString.collectAsState()
     val sleepSession by viewModel.latestSleep.collectAsState()
     val phase = LocalPhase.current
+    val weatherState by weatherViewModel.state.collectAsState()
 
     Column(
         modifier = modifier
@@ -70,6 +77,27 @@ fun HomeScreen(
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.65f)
         )
 
+        Spacer(Modifier.height(16.dp))
+
+        // ── Weather Card ─────────────────────────────────────────────
+        when (val ws = weatherState) {
+            is WeatherUiState.Success -> {
+                WeatherCard(
+                    city = ws.city,
+                    temp = ws.temp,
+                    condition = ws.condition
+                )
+            }
+            is WeatherUiState.Error -> {
+                Text(
+                    text = ws.message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
+                )
+            }
+            WeatherUiState.Loading -> { }
+        }
+
         Spacer(Modifier.height(40.dp))
 
         // ── Sleep card ──────────────────────────────────────────────
@@ -99,7 +127,9 @@ fun HomeScreen(
         
         insight?.let { currentInsight ->
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onWellnessClick() },
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                 )

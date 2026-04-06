@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.example.minimalistapp.presentation.alarm.SmartAlarmSettingsScreen
 import com.example.minimalistapp.presentation.apps.AppsScreen
 import com.example.minimalistapp.presentation.auth.AuthScreen
 import com.example.minimalistapp.presentation.home.HomeScreen
@@ -24,6 +25,7 @@ object Routes {
     const val APPS            = "apps"
     const val SETTINGS        = "settings"
     const val SLEEP_ANALYTICS = "sleep_analytics"
+    const val SMART_ALARM     = "smart_alarm"
 }
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -49,7 +51,10 @@ fun NavGraph(
             )
         }
         composable(Routes.HOME) {
-            HomeScreen(modifier = Modifier)
+            HomeScreen(
+                onWellnessClick = { navController.navigate(Routes.WELLNESS) },
+                modifier = Modifier
+            )
         }
         composable(Routes.WELLNESS) {
             WellnessScreen(
@@ -63,10 +68,19 @@ fun NavGraph(
             AppsScreen(modifier = Modifier)
         }
         composable(Routes.SETTINGS) {
-            SettingsScreen(modifier = Modifier)
+            SettingsScreen(
+                modifier = Modifier,
+                onNavigateToAlarm = { navController.navigate(Routes.SMART_ALARM) }
+            )
         }
         composable(Routes.SLEEP_ANALYTICS) {
             SleepAnalyticsScreen(
+                onBack = { navController.popBackStack() },
+                modifier = Modifier
+            )
+        }
+        composable(Routes.SMART_ALARM) {
+            SmartAlarmSettingsScreen(
                 onBack = { navController.popBackStack() },
                 modifier = Modifier
             )
